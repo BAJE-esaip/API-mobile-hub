@@ -2,27 +2,54 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Post;
 use App\Repository\ClientRepository;
+use App\State\RegistrationProcessor;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: ClientRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
+#[ApiResource(
+    normalizationContext: ['groups' => ['client:get']],
+    denormalizationContext: ['groups' => ['allow_extra_attributes' => false, 'client:set']],
+    operations: [
+        new GetCollection(),
+        new Post(
+            processor: RegistrationProcessor::class,
+        ),
+        new Get(),
+    ],
+)]
 class Client implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups([
+        'client:get',
+    ])]
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
+    #[Groups([
+        'client:get',
+        'client:set',
+    ])]
     private ?string $email = null;
 
     /**
      * @var list<string> The user roles
      */
     #[ORM\Column]
+    #[Groups([
+        'client:get',
+    ])]
     private array $roles = [];
 
     /**
@@ -31,10 +58,23 @@ class Client implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?string $password = null;
 
+    #[Groups([
+        'client:set',
+    ])]
+    public ?string $plainPassword = null;
+
     #[ORM\Column(length: 255)]
+    #[Groups([
+        'client:get',
+        'client:set',
+    ])]
     private ?string $firstName = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups([
+        'client:get',
+        'client:set',
+    ])]
     private ?string $lastName = null;
 
     public function getId(): ?int
@@ -112,10 +152,9 @@ class Client implements UserInterface, PasswordAuthenticatedUserInterface
         return $data;
     }
 
-    #[\Deprecated]
     public function eraseCredentials(): void
     {
-        // @deprecated, to be removed when upgrading to Symfony 8
+        $this->plainPassword = null;
     }
 
     public function getFirstName(): ?string
