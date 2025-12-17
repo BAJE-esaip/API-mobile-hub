@@ -41,15 +41,15 @@ class OpenApiFactory implements OpenApiFactoryInterface {
             ],
         ]);
 
-        // $schemas['RefreshInput'] = new ArrayObject([
-        //     'type' => 'object',
-        //     'properties' => [
-        //         'refresh_token' => [
-        //             'type' => 'string',
-        //             'example' => 'f4a5...',
-        //         ],
-        //     ],
-        // ]);
+        $schemas['RefreshInput'] = new ArrayObject([
+            'type' => 'object',
+            'properties' => [
+                'refresh_token' => [
+                    'type' => 'string',
+                    'example' => 'f4a5...',
+                ],
+            ],
+        ]);
 
         // JWT token
         $schemas['AuthOutput'] = new ArrayObject([
@@ -59,10 +59,10 @@ class OpenApiFactory implements OpenApiFactoryInterface {
                     'type' => 'string',
                     'readOnly' => true,
                 ],
-                // 'refresh_token' => [
-                //     'type' => 'string',
-                //     'readOnly' => true,
-                // ],
+                'refresh_token' => [
+                    'type' => 'string',
+                    'readOnly' => true,
+                ],
                 'user' => [
                     'type' => 'object',
                     'properties' => [
@@ -113,37 +113,37 @@ class OpenApiFactory implements OpenApiFactoryInterface {
         $paths->addPath('/api/auth', $loginPath);
 
         // refresh token endpoint
-        // $refreshPath = new PathItem(
-        //     ref: 'refresh JWT token',
-        //     post: new Operation(
-        //         operationId: 'postRefreshTokenItem',
-        //         tags: ['Auth'],
-        //         responses: [
-        //             '200' => [
-        //                 'description' => 'Token refresh successful',
-        //                 'content' => [
-        //                     'application/json' => [
-        //                         'schema' => [
-        //                             '$ref' => '#/components/schemas/AuthOutput',
-        //                         ],
-        //                     ],
-        //                 ],
-        //             ],
-        //         ],
-        //         summary: 'Refresh the JWT token',
-        //         requestBody: new RequestBody(
-        //             description: 'The credentials of the user',
-        //             content: new ArrayObject([
-        //                 'application/json' => [
-        //                     'schema' => [
-        //                         '$ref' => '#/components/schemas/RefreshInput',
-        //                     ],
-        //                 ],
-        //             ]),
-        //         ),
-        //     ),
-        // );
-        // $paths->addPath('/api/auth/refresh', $refreshPath);
+        $refreshPath = new PathItem(
+            ref: 'refresh JWT token',
+            post: new Operation(
+                operationId: 'postRefreshTokenItem',
+                tags: ['Auth'],
+                responses: [
+                    '200' => [
+                        'description' => 'Token refresh successful',
+                        'content' => [
+                            'application/json' => [
+                                'schema' => [
+                                    '$ref' => '#/components/schemas/AuthOutput',
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+                summary: 'Refresh the JWT token',
+                requestBody: new RequestBody(
+                    description: 'The credentials of the user',
+                    content: new ArrayObject([
+                        'application/json' => [
+                            'schema' => [
+                                '$ref' => '#/components/schemas/RefreshInput',
+                            ],
+                        ],
+                    ]),
+                ),
+            ),
+        );
+        $paths->addPath('/api/auth/refresh', $refreshPath);
 
         return $openApi;
     }

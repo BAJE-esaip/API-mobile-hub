@@ -28,6 +28,8 @@ security:
                 success_handler: lexik_jwt_authentication.handler.authentication_success
                 failure_handler: lexik_jwt_authentication.handler.authentication_failure
             jwt: ~
+            refresh_jwt:
+                check_path: /api/auth/refresh
         main:
             lazy: true
             provider: app_user_provider
@@ -42,7 +44,7 @@ security:
     access_control:
         - { path: ^/api$, roles: PUBLIC_ACCESS }
         - { path: ^/api/auth$, methods: [POST], roles: PUBLIC_ACCESS }
-        # - { path: ^/api/auth/refresh$, methods: [POST], roles: PUBLIC_ACCESS }
+        - { path: ^/api/auth/refresh$, methods: [POST], roles: PUBLIC_ACCESS }
         # - { path: ^/api/auth, roles: ROLE_USER }
         - { path: ^/api/clients, methods: [POST], roles: PUBLIC_ACCESS }
         - { path: ^/api/clients, roles: ROLE_USER }
